@@ -2,7 +2,7 @@ import java.net.Socket
 
 plugins {
     java
-    id("org.springframework.boot") version "4.1.2"
+    id("org.springframework.boot") version "4.2.0"
     id("io.spring.dependency-management") version "1.1.7"
 }
 
@@ -27,7 +27,7 @@ repositories {
 
 dependencyManagement {
     imports {
-        mavenBom("org.springframework.modulith:spring-modulith-bom:2.1.2")
+        mavenBom("org.springframework.modulith:spring-modulith-bom:2.2.0")
     }
 }
 
@@ -57,7 +57,7 @@ dependencies {
     implementation("com.fasterxml.uuid:java-uuid-generator:5.2.0")               // UUID v7
 
     // 운영: 문서·지표·스케줄러 분산 잠금
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.0")   // Boot 4 → springdoc 3.x
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")   // Boot 4 → springdoc 3.x
     implementation("io.micrometer:micrometer-registry-prometheus")                // 지표 수집
     implementation("net.javacrumbs.shedlock:shedlock-spring:7.11.0")              // 서버가 여러 대여도 한 대만 돈다
     implementation("net.javacrumbs.shedlock:shedlock-provider-redis-spring:7.11.0")
