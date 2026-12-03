@@ -69,7 +69,7 @@ jobs:
             core.setOutput('payload', JSON.stringify(payload));
 
       - name: Slack 전송
-        uses: slackapi/slack-github-action@v4.0.0
+        uses: slackapi/slack-github-action@v4.1.0
         continue-on-error: true
         with:
           webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
