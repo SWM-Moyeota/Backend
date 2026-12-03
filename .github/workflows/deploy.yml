@@ -27,6 +27,9 @@ env:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # GitHub 저장소의 Deployments 에 dev·prod 배포 이력을 남긴다. Environment 는 dev=develop, prod=main 브랜치만 허용.
+    # environment 를 쓰면 OIDC 토큰 sub 가 `...:environment:<이름>` 으로 바뀌므로 moyeota-github-actions-role 신뢰 정책에 같이 등록해 둔다
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
     steps:
       - uses: actions/checkout@v7
 
