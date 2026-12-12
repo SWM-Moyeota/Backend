@@ -41,6 +41,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-data-redis")
+	implementation("org.redisson:redisson:4.9.0")
+	implementation("org.springframework.boot:spring-boot-starter-aspectj")
     implementation("org.apache.commons:commons-pool2")   // 파이프라인·MULTI 의 전용 연결을 재사용 - 없으면 호출마다 새 TLS 연결을 연다
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-actuator")

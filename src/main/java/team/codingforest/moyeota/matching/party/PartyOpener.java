@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
+import team.codingforest.moyeota.common.redis.DistributedLock;
 import team.codingforest.moyeota.matching.api.dto.PartyMemberJoinedEvent;
 import team.codingforest.moyeota.matching.party.domain.Capacity;
 import team.codingforest.moyeota.matching.party.domain.Location;
@@ -26,9 +26,8 @@ public class PartyOpener {
 	private final Parties parties;
 	private final ApplicationEventPublisher eventPublisher;
 
-	@Transactional
+	@DistributedLock(keys = "'party-member:' + #command.creatorId()")
 	public PartyResult open(OpenPartyCommand command, RouteEstimate estimate) {
-		parties.lockMember(command.creatorId());
 		PartyConflictRule.check(parties, command.creatorId(), Instant.now());
 
 		Party party = Party.create(command.creatorId(),
@@ -45,9 +44,8 @@ public class PartyOpener {
 		return PartyResult.from(saved);
 	}
 
-	@Transactional
+	@DistributedLock(keys = "'party-member:' + #command.creatorId()")
 	public PartyResult reserve(OpenReservationCommand command) {
-		parties.lockMember(command.creatorId());
 		PartyConflictRule.check(parties, command.creatorId(), command.departureAt());
 
 		Party party = Party.reserve(command.creatorId(),
