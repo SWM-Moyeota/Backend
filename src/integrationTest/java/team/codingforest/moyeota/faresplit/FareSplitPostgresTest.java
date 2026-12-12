@@ -354,7 +354,7 @@ class FareSplitPostgresTest {
 
         // 같은 방의 다른 흐름(노쇼 무효 처리 등)이 방 행을 잠그고 있다
         Future<?> holder = pool.submit(() -> tx.executeWithoutResult(status -> {
-            parties.findByIdForUpdate(room).orElseThrow();
+            jdbc.queryForObject("SELECT id FROM match_room WHERE id = ? FOR NO KEY UPDATE", Long.class, room);
             locked.countDown();
             awaitQuietly(release);
         }));

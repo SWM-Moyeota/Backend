@@ -1,9 +1,7 @@
 package team.codingforest.moyeota.matching.party.infrastructure;
 
-import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import team.codingforest.moyeota.matching.party.domain.enums.PartyStatus;
@@ -23,10 +21,6 @@ public interface PartyJpaRepository extends JpaRepository<PartyEntity, Long> {
 
 	@Query("select p from PartyEntity p left join fetch p.members where p.id = :id")
 	Optional<PartyEntity> findWithMembersById(@Param("id") Long id);
-
-	@Lock(LockModeType.PESSIMISTIC_WRITE)
-	@Query("select p from PartyEntity p where p.id = :id")
-	Optional<PartyEntity> findByForUpdate(@Param("id") Long id);
 
 	// 지도 목록 조회 쿼리
 	@Query("""
@@ -62,10 +56,6 @@ public interface PartyJpaRepository extends JpaRepository<PartyEntity, Long> {
 			        or (p.departureAt is not null and p.departureAt < :cutoff))
 			""")
 	List<Long> findAutoCloseTargetIds(@Param("statuses") Collection<PartyStatus> statuses, @Param("cutoff") Instant cutoff);
-
-	// 한명의 사용자가 동시 요청을 했을떄 정합성을 맞추기 위한 advisory_lock 키 락
-	@Query(value = "SELECT CAST(pg_advisory_xact_lock(:memberId) AS text)", nativeQuery = true)
-	String lockMember(@Param("memberId") Long memberId);
 
 	@Query("select count(m) > 0 from PartyMemberEntity m where m.memberId = :memberId and m.party.roomType = :roomType and m.party.status in :statuses")
 	boolean existsByMemberIdAndRoomTypeAndStatusIn(@Param("memberId") Long memberId, @Param("roomType") RoomType roomType, @Param("statuses") Collection<PartyStatus> statuses);
