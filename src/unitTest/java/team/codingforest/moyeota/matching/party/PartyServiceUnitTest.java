@@ -299,7 +299,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of(MEMBER_ID, summary)).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of(MEMBER_ID, 5)).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(saved).when(parties).save(eq(party));
 
         /*
@@ -335,7 +335,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(saved).when(parties).save(eq(party));
 
         /*
@@ -371,7 +371,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(saved).when(parties).save(eq(party));
 
         /*
@@ -400,7 +400,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(saved).when(parties).save(eq(party));
 
         /*
@@ -435,32 +435,8 @@ class PartyServiceUnitTest {
          */
         assertBusinessException(thrown, MatchingErrorCode.ALREADY_JOINED_OTHER_PARTY);
         verifyNoInteractions(userAccess, eventPublisher, afterCommitExecutor);
-        verify(parties, never()).findByIdForUpdate(any());
+        verify(parties, never()).findById(any());
         verify(parties, never()).save(any());
-    }
-
-    @DisplayName("join - 사용자 잠금을 먼저 잡고 방을 잠근다")
-    @Test
-    void join_locksMemberBeforeParty() {
-
-        /*
-         * settings
-         */
-        doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
-
-        /*
-         * test
-         */
-        catchThrowable(() -> partyService.join(PARTY_ID, MEMBER_ID));
-
-        /*
-         * verify
-         */
-        InOrder order = inOrder(parties);
-        order.verify(parties).lockMember(MEMBER_ID);
-        order.verify(parties).findByIdForUpdate(PARTY_ID);
     }
 
     @DisplayName("join - 없는 방이면 PARTY_NOT_FOUND")
@@ -471,9 +447,7 @@ class PartyServiceUnitTest {
          * settings
          */
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
-        doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -485,7 +459,7 @@ class PartyServiceUnitTest {
          */
         assertBusinessException(thrown, MatchingErrorCode.PARTY_NOT_FOUND);
         verify(parties, never()).save(any());
-        verifyNoInteractions(eventPublisher, afterCommitExecutor);
+        verifyNoInteractions(userAccess, eventPublisher, afterCommitExecutor);
     }
 
     @DisplayName("join - 모집 중이 아닌 방이면 PARTY_CLOSED")
@@ -501,7 +475,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -529,7 +503,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -556,7 +530,7 @@ class PartyServiceUnitTest {
         doReturn(false).when(parties).existsOngoingRealtimeByMemberId(eq(MEMBER_ID));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(parties).countFinishedRides(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -584,7 +558,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -618,7 +592,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -643,7 +617,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -675,7 +649,7 @@ class PartyServiceUnitTest {
         Party party = party(RoomType.REALTIME, Instant.now().plus(Duration.ofMinutes(30)), PartyStatus.COMPLETED, 3, 3L, HOST_ID, MEMBER_ID);
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -719,7 +693,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -751,7 +725,7 @@ class PartyServiceUnitTest {
         Party party = party(PartyStatus.ACTIVE, 3, 0L, HOST_ID);
 
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -788,7 +762,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of(HOST_ID, summary(HOST_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -813,7 +787,7 @@ class PartyServiceUnitTest {
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -835,7 +809,7 @@ class PartyServiceUnitTest {
          * settings
          */
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -860,7 +834,7 @@ class PartyServiceUnitTest {
         Party party = party(PartyStatus.ACTIVE, 3, 0L, HOST_ID);
 
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -886,7 +860,7 @@ class PartyServiceUnitTest {
         Party party = party(status, 2, 0L, HOST_ID, MEMBER_ID);
 
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1301,7 +1275,7 @@ class PartyServiceUnitTest {
         Party party = party(PartyStatus.ACTIVE, 3, 2L, HOST_ID, MEMBER_ID);
         Instant departureAt = Instant.now().plus(Duration.ofMinutes(30));
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1318,10 +1292,9 @@ class PartyServiceUnitTest {
         assertThat(party.getVersion()).isEqualTo(3L);
 
         InOrder order = inOrder(parties, afterCommitExecutor);
-        order.verify(parties).findByIdForUpdate(eq(PARTY_ID));
+        order.verify(parties).findById(eq(PARTY_ID));
         order.verify(parties).save(eq(party));
         order.verify(afterCommitExecutor).execute(eq(SSE_TASK), any());
-        verify(parties, never()).findById(any());
         verify(eventPublisher).publishEvent(eq(new PartyConfirmedEvent(PARTY_ID, "강남역")));   // 채팅방 출발지를 맞추라는 모듈 이벤트
         verifyNoInteractions(rideRecords);
 
@@ -1344,7 +1317,7 @@ class PartyServiceUnitTest {
         Location meetingPoint = new Location(37.4985, 127.0290);
         MeetingPlan plan = new MeetingPlan(departureAt, meetingPoint, "강남역 2번 출구");
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1377,7 +1350,7 @@ class PartyServiceUnitTest {
         Party party = party(PartyStatus.ACTIVE, 3, 2L, HOST_ID, MEMBER_ID);
         MeetingPlan plan = new MeetingPlan(Instant.now().plus(Duration.ofMinutes(30)), DESTINATION, "판교역");
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1403,7 +1376,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1426,7 +1399,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1469,7 +1442,7 @@ class PartyServiceUnitTest {
                 waitingMember(HOST_ID, 0), waitingMember(MEMBER_ID, 1));
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(true).when(parties).isNearDeparture(eq(PARTY_ID), eq(NEAR_LAT), eq(DEPARTURE_LNG), eq(ARRIVAL_RADIUS));
 
         /*
@@ -1487,11 +1460,10 @@ class PartyServiceUnitTest {
 
         InOrder order = inOrder(userAccess, parties, afterCommitExecutor);
         order.verify(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        order.verify(parties).findByIdForUpdate(eq(PARTY_ID));
+        order.verify(parties).findById(eq(PARTY_ID));
         order.verify(parties).isNearDeparture(eq(PARTY_ID), eq(NEAR_LAT), eq(DEPARTURE_LNG), eq(ARRIVAL_RADIUS));
         order.verify(parties).save(eq(party));
         order.verify(afterCommitExecutor).execute(eq(SSE_TASK), any());
-        verify(parties, never()).findById(any());
         verifyNoInteractions(eventPublisher, rideRecords);
 
         Runnable task = capturedAfterCommitTask();
@@ -1511,7 +1483,7 @@ class PartyServiceUnitTest {
         Party party = party(RoomType.RESERVED, Instant.now().plus(Duration.ofMinutes(5)), PartyStatus.ACTIVE, 3, 4L, HOST_ID, MEMBER_ID);
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(true).when(parties).isNearDeparture(eq(PARTY_ID), eq(FAR_LAT), eq(DEPARTURE_LNG), eq(RESERVATION_ARRIVAL_RADIUS));
 
         /*
@@ -1539,7 +1511,7 @@ class PartyServiceUnitTest {
         Instant firstArrivedAt = memberOf(party, MEMBER_ID).getArrivedAt();
 
         doReturn(Map.of(MEMBER_ID, summary(MEMBER_PUBLIC_ID))).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(false).when(parties).isNearDeparture(eq(PARTY_ID), eq(FAR_LAT), eq(DEPARTURE_LNG), eq(ARRIVAL_RADIUS));
 
         /*
@@ -1568,7 +1540,7 @@ class PartyServiceUnitTest {
                 waitingMember(HOST_ID, 0), waitingMember(MEMBER_ID, 1));
 
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(HOST_ID)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(true).when(parties).isNearDeparture(eq(PARTY_ID), eq(DEPARTURE_LAT), eq(DEPARTURE_LNG), eq(ARRIVAL_RADIUS));
 
         /*
@@ -1608,7 +1580,7 @@ class PartyServiceUnitTest {
          * settings
          */
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(MEMBER_ID)));
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1633,7 +1605,7 @@ class PartyServiceUnitTest {
          * settings
          */
         doReturn(Map.of()).when(userAccess).findMemberSummaries(eq(List.of(memberId)));
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
         doReturn(nearDeparture).when(parties).isNearDeparture(eq(PARTY_ID), eq(latitude), eq(DEPARTURE_LNG), eq(ARRIVAL_RADIUS));
 
         /*
@@ -1672,7 +1644,7 @@ class PartyServiceUnitTest {
         Party party = confirmedParty(Instant.now().minus(Duration.ofMinutes(5)), PartyStatus.COMPLETED, 6L,
                 arrivedMember(HOST_ID, 0), waitingMember(MEMBER_ID, 1), arrivedMember(THIRD_ID, 2));
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1688,7 +1660,7 @@ class PartyServiceUnitTest {
         assertThat(party.riderIds()).containsExactly(HOST_ID, THIRD_ID);
 
         InOrder order = inOrder(parties, rideRecords, eventPublisher, afterCommitExecutor);
-        order.verify(parties).findByIdForUpdate(eq(PARTY_ID));
+        order.verify(parties).findById(eq(PARTY_ID));
         order.verify(parties).save(eq(party));
         order.verify(rideRecords).save(any(RideRecord.class));
         order.verify(eventPublisher).publishEvent(eq(new PartyClosedEvent(PARTY_ID, "FINISHED")));
@@ -1720,7 +1692,7 @@ class PartyServiceUnitTest {
         Party party = confirmedParty(Instant.now().minus(Duration.ofMinutes(5)), PartyStatus.COMPLETED, 0L,
                 arrivedMember(HOST_ID, 0), arrivedMember(MEMBER_ID, 1));
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1743,7 +1715,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1766,7 +1738,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1806,7 +1778,7 @@ class PartyServiceUnitTest {
         Party party = confirmedParty(Instant.now().minus(Duration.ofDays(1)), PartyStatus.COMPLETED, 6L,
                 arrivedMember(HOST_ID, 0), waitingMember(MEMBER_ID, 1), arrivedMember(THIRD_ID, 2));
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1821,7 +1793,7 @@ class PartyServiceUnitTest {
         assertThat(party.riderIds()).containsExactly(HOST_ID, THIRD_ID);
 
         InOrder order = inOrder(parties, rideRecords, eventPublisher, afterCommitExecutor);
-        order.verify(parties).findByIdForUpdate(eq(PARTY_ID));
+        order.verify(parties).findById(eq(PARTY_ID));
         order.verify(parties).save(eq(party));
         order.verify(rideRecords).save(any(RideRecord.class));
         order.verify(eventPublisher).publishEvent(eq(new PartyClosedEvent(PARTY_ID, "FINISHED")));
@@ -1853,7 +1825,7 @@ class PartyServiceUnitTest {
         Party party = confirmedParty(Instant.now().minus(Duration.ofDays(1)), PartyStatus.COMPLETED, 6L,
                 waitingMember(HOST_ID, 0), waitingMember(MEMBER_ID, 1));
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1884,7 +1856,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1918,7 +1890,7 @@ class PartyServiceUnitTest {
         /*
          * settings
          */
-        doReturn(Optional.empty()).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.empty()).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test
@@ -1943,7 +1915,7 @@ class PartyServiceUnitTest {
          */
         PartyStatus before = party.getStatus();
 
-        doReturn(Optional.of(party)).when(parties).findByIdForUpdate(eq(PARTY_ID));
+        doReturn(Optional.of(party)).when(parties).findById(eq(PARTY_ID));
 
         /*
          * test

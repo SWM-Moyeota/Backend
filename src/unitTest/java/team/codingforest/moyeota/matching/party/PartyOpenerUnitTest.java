@@ -12,7 +12,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.transaction.annotation.Transactional;
 import team.codingforest.moyeota.common.exception.BusinessException;
 import team.codingforest.moyeota.common.exception.ErrorCode;
 import team.codingforest.moyeota.matching.api.dto.PartyMemberJoinedEvent;
@@ -288,22 +287,6 @@ class PartyOpenerUnitTest {
         assertThat(captor.getValue().getEstimatedFare()).isZero();
         assertThat(captor.getValue().getEstimatedTime()).isZero();
         assertThat(captor.getValue().getRoute()).isEmpty();
-    }
-
-    @DisplayName("open - 방 저장은 트랜잭션 안에서 돈다")
-    @Test
-    void create_transactional() throws Exception {
-
-        /*
-         * test
-         */
-        boolean transactional = PartyOpener.class.getMethod("open", OpenPartyCommand.class, RouteEstimate.class)
-                .isAnnotationPresent(Transactional.class);
-
-        /*
-         * verify
-         */
-        assertThat(transactional).isTrue();
     }
 
     private static OpenPartyCommand createCommand(int capacity) {

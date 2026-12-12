@@ -71,11 +71,6 @@ public class PartyJpa implements Parties {
     }
 
     @Override
-    public void lockMember(Long memberId) {
-        partyJpaRepository.lockMember(memberId);
-    }
-
-    @Override
     public List<ReservationSummary> findReservationsWithinBounds(Instant from, Instant to, double swLat, double neLat, double swLng, double neLng, int limit) {
         return partyJpaRepository.findReservationsWithinBounds(PartyStatus.ACTIVE, from, to, swLat, neLat, swLng, neLng, Limit.of(limit));
     }
@@ -115,12 +110,6 @@ public class PartyJpa implements Parties {
         return Arrays.stream(PartyStatus.values())
                 .filter(PartyStatus::isOpen)
                 .toList();
-    }
-
-    @Override
-    public Optional<Party> findByIdForUpdate(Long id) {
-        return partyJpaRepository.findByForUpdate(id)
-                .map(PartyEntity::toDomain);
     }
 
     @Override

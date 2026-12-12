@@ -6,6 +6,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import team.codingforest.moyeota.common.exception.BusinessException;
+import team.codingforest.moyeota.common.redis.DistributedLock;
 import team.codingforest.moyeota.common.transaction.AfterCommitExecutor;
 import team.codingforest.moyeota.matching.api.dto.PartyClosedEvent;
 import team.codingforest.moyeota.matching.api.dto.PartyConfirmedEvent;
@@ -56,10 +57,6 @@ import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
-/**
- *  방 유스케이스 - 규칙은 Party 가 정하고 여기서는 잠금·저장·이벤트·SSE 를 묶는다.
- *  방을 바꾸는 메서드는 모두 행을 잠그고(findByIdForUpdate) 커밋 뒤에만 SSE 를 보낸다
- */
 @Service
 @Slf4j
 @RequiredArgsConstructor
@@ -95,17 +92,16 @@ public class PartyService {
         return partyOpener.reserve(command);
     }
 
-    @Transactional
+	@DistributedLock(keys = {"'party-member:' + #memberId", "'party:' + #partyId"})
     public PartyStatusResponse join(Long partyId, Long memberId) {
         Instant now = Instant.now();
 
-        parties.lockMember(memberId);
         PartyConflictRule.checkNotInRealtime(parties, memberId);
+
+		Party party = find(partyId);
 
         MemberSummary summary = userAccess.findMemberSummaries(List.of(memberId)).get(memberId);
         int rideCount = parties.countFinishedRides(List.of(memberId)).getOrDefault(memberId, 0);
-
-        Party party = lock(partyId);
 
         if(!party.isMember(memberId)) {
             PartyConflictRule.checkTimeConflict(parties, memberId, party.isReservation() ? party.getDepartureAt() : now);
@@ -123,12 +119,12 @@ public class PartyService {
         return PartyStatusResponse.from(saved);
     }
 
-    @Transactional
+	@DistributedLock(keys = "'party:' + #partyId")
     public void leave(Long partyId, Long memberId) {
         MemberSummary summary = userAccess.findMemberSummaries(List.of(memberId)).get(memberId);
         UUID publicId = summary == null ? null : summary.publicId();
 
-        Party party = lock(partyId);
+        Party party = find(partyId);
         party.leave(memberId);
         parties.save(party);
 
@@ -149,9 +145,9 @@ public class PartyService {
         log.info("매칭방 나감 partyId={}, memberId={}, status={}, members={}", partyId, memberId, party.getStatus(), party.getMembers().size());
     }
 
-    @Transactional
+	@DistributedLock(keys = "'party:' + #partyId")
     public void confirm(Long partyId, Long memberId, MeetingPlan plan) {
-        Party party = lock(partyId);
+		Party party = find(partyId);
         party.confirm(memberId, plan, Instant.now());
         parties.save(party);
 
@@ -163,14 +159,14 @@ public class PartyService {
         log.info("약속 확정 partyId={}, memberId={}, departureAt={}, departure={}, members={}", partyId, memberId, party.getDepartureAt(), party.getDeparture(), party.getMembers().size());
     }
 
-    @Transactional
+	@DistributedLock(keys = "'party:' + #partyId")
     public void arrive(Long partyId, Long memberId, double latitude, double longitude) {
         Location current = new Location(latitude, longitude);
 
         MemberSummary summary = userAccess.findMemberSummaries(List.of(memberId)).get(memberId);
         UUID publicId = summary == null ? null : summary.publicId();
 
-		Party party = lock(partyId);
+		Party party = find(partyId);
 		boolean nearDeparture = parties.isNearDeparture(partyId, current.latitude(), current.longitude(), party.arrivalRadiusMeters());
 
 		if(!party.arrive(memberId, nearDeparture, Instant.now())) {
@@ -187,10 +183,10 @@ public class PartyService {
     }
 
     /** 도착한 방장이 출발을 누르면 방이 끝나고 탑승 기록이 남는다 */
-    @Transactional
+	@DistributedLock(keys = "'party:' + #partyId")
     public void depart(Long partyId, Long memberId) {
         Instant now = Instant.now();
-        Party party = lock(partyId);
+        Party party = find(partyId);
         party.depart(memberId, now);
         parties.save(party);
 
@@ -201,9 +197,9 @@ public class PartyService {
     }
 
     /** 정리 스케줄러 - 아무도 출발을 누르지 않은 방을 닫는다. 도착한 멤버가 있어 FINISHED 로 끝난 방만 탑승 기록을 남긴다 */
-    @Transactional
+	@DistributedLock(keys = "'party:' + #partyId")
     public void autoClose(Long partyId) {
-        Party party = lock(partyId);
+        Party party = find(partyId);
         AutoCloseResult result = party.autoClose();
 
         if(!result.handled()) {
@@ -303,10 +299,9 @@ public class PartyService {
                 .toList();
     }
 
-    private Party lock(Long partyId) {
-        return parties.findByIdForUpdate(partyId)
-                .orElseThrow(() -> new BusinessException(MatchingErrorCode.PARTY_NOT_FOUND));
-    }
+	private Party find(Long partyId) {
+		return parties.findById(partyId).orElseThrow(() -> new BusinessException(MatchingErrorCode.PARTY_NOT_FOUND));
+	}
 
     /**
      *  나가기로 방이 닫혔을 때 남은 사람에게 취소를 알린다 - 약속을 확정한 방에서 혼자 남은 경우다.

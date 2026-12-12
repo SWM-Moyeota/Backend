@@ -61,7 +61,7 @@ class PartyConfirmPostgresTest {
         Instant meetingAt = Instant.now().plus(Duration.ofMinutes(30)).truncatedTo(ChronoUnit.SECONDS);
 
         tx.executeWithoutResult(status -> {
-            Party locked = parties.findByIdForUpdate(id).orElseThrow();
+            Party locked = parties.findById(id).orElseThrow();
             locked.confirm(HOST_ID, new MeetingPlan(meetingAt, DEPARTURE, "대전역"), Instant.now());
             parties.save(locked);
         });
@@ -90,7 +90,7 @@ class PartyConfirmPostgresTest {
                 .as("확정 전에는 원래 출발지 기준이라 만남 장소는 100m 밖이다").isFalse();
 
         tx.executeWithoutResult(status -> {
-            Party locked = parties.findByIdForUpdate(id).orElseThrow();
+            Party locked = parties.findById(id).orElseThrow();
             locked.confirm(HOST_ID, new MeetingPlan(meetingAt, MEETING_PLACE, "대전시청"), Instant.now());
             parties.save(locked);
         });

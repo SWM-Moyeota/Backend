@@ -64,11 +64,6 @@ public class PartyJpaTest implements Parties {
     }
 
     @Override
-    public Optional<Party> findByIdForUpdate(Long id) {
-        return findById(id);
-    }
-
-    @Override
     public Map<Long, Integer> countFinishedRides(List<Long> memberIds) {
         Map<Long, Integer> counts = new HashMap<>();
         for(Party p : store.values()) {
@@ -90,10 +85,6 @@ public class PartyJpaTest implements Parties {
                 .filter(p -> p.getDepartureAt() != null ? p.getDepartureAt().isBefore(cutoff) : p.getCreatedAt().isBefore(cutoff))
                 .map(Party::getId)
                 .toList();
-    }
-
-    @Override
-    public void lockMember(Long memberId) {
     }
 
     @Override

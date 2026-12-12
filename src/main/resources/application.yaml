@@ -10,6 +10,8 @@ spring:
     driver-class-name: org.h2.Driver
     username: sa
     password:
+    hikari:
+      connection-timeout: 2000
   jpa:
     open-in-view: false
   flyway:
@@ -21,6 +23,8 @@ spring:
       # 기본 명령 타임아웃은 60초 - Redis 가 멈추면 캐시를 거치는 요청(인증 포함)이 그만큼 매달린다
       timeout: 1s
       connect-timeout: 1s
+      ssl:
+        enabled: false
       lettuce:
         pool:
           enabled: true

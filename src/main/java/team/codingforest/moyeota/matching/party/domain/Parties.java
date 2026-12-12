@@ -14,13 +14,11 @@ public interface Parties {
     Optional<Party> findById(Long id);
     Party save(Party party);
     boolean existsOngoingByMemberId(Long memberId);
-    Optional<Party> findByIdForUpdate(Long id);
     List<PartySummary> findSummariesWithinBounds(PartyStatus status, double swLat, double neLat, double swLng, double neLng, int limit);
     Map<Long, Integer> countFinishedRides(List<Long> memberIds);
     List<Long> findAutoCloseTargets(Instant cutoff);
     List<NearbyPartySummary> findMatchesWithinRadius(double departLat, double departLng, double destLat, double destLng, int radius);
     boolean isNearDeparture(Long partyId, double latitude, double longitude, double radiusMeters);
-    void lockMember(Long memberId);
     boolean existsOngoingRealtimeByMemberId(Long memberId);
     boolean existsOngoingReservationBetween(Long memberId, Instant from, Instant to);
     List<ReservationSummary> findReservationsWithinBounds(Instant from, Instant to, double swLat, double neLat, double swLng, double neLng, int limit);
