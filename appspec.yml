@@ -3,6 +3,8 @@ os: linux
 files:
   - source: app.jar
     destination: /opt/moyeota
+  - source: bin/load-env.sh
+    destination: /opt/moyeota/bin
 file_exists_behavior: OVERWRITE
 permissions:
   - object: /opt/moyeota/app.jar
