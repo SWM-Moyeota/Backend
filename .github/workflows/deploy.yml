@@ -1,15 +1,15 @@
 name: Deploy to EC2
 
-# develop 머지 → dev 서버(배포 그룹 moyeota-dev, EC2 태그 Env=dev), main 머지 → 운영(moyeota-prod, Env=prod)
+# main 머지 → 운영(배포 그룹 moyeota-prod, EC2 태그 Env=prod). dev 서버는 지금 없어서 develop 은 배포하지 않는다
 on:
   push:
-    branches: [develop, main]
+    branches: [main]
     paths-ignore:
       - 'socket-app/**'
       - '.github/workflows/deploy-socket.yml'
       - 'infra/ec2/socket/**'
 
-# 같은 환경에 배포가 겹치지 않게. dev 와 prod 는 서로 독립
+# 배포가 겹치지 않게
 concurrency:
   group: deploy-${{ github.ref_name }}
   cancel-in-progress: false
@@ -19,17 +19,16 @@ permissions:
   contents: read
 
 env:
-  AWS_REGION: ap-northeast-2
-  S3_BUCKET: moyeota-deploy-bucket
+  AWS_REGION: ap-southeast-2
   CD_APP: moyeota
-  CD_GROUP: ${{ github.ref_name == 'main' && 'moyeota-prod' || 'moyeota-dev' }}
+  CD_GROUP: moyeota-prod
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # GitHub 저장소의 Deployments 에 dev·prod 배포 이력을 남긴다. Environment 는 dev=develop, prod=main 브랜치만 허용.
+    # GitHub 저장소의 Deployments 에 배포 이력을 남긴다. Environment prod 는 main 브랜치만 허용.
     # environment 를 쓰면 OIDC 토큰 sub 가 `...:environment:<이름>` 으로 바뀌므로 moyeota-github-actions-role 신뢰 정책에 같이 등록해 둔다
-    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+    environment: prod
     steps:
       - uses: actions/checkout@v7
 
@@ -48,8 +47,9 @@ jobs:
           mkdir -p deploy
           cp build/libs/app.jar deploy/app.jar
           cp appspec.yml deploy/
+          mkdir -p deploy/bin && cp infra/ec2/load-env.sh deploy/bin/
           cp -r scripts deploy/
-          chmod +x deploy/scripts/*.sh
+          chmod +x deploy/scripts/*.sh deploy/bin/*.sh
           cd deploy && zip -r ../moyeota-${{ github.sha }}.zip .
 
       - name: Debug OIDC token
@@ -62,6 +62,12 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+
+      - name: Resolve deploy bucket
+        run: |
+          ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
+          echo "::add-mask::$ACCOUNT"
+          echo "S3_BUCKET=moyeota-deploy-$ACCOUNT" >> "$GITHUB_ENV"
 
       - name: Upload to S3
         run: aws s3 cp moyeota-${{ github.sha }}.zip s3://$S3_BUCKET/
